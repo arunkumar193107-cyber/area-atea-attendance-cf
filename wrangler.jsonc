@@ -1,15 +1,15 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "area-atea-attendance-cf",
   "main": "src/index.js",
-  "compatibility_date": "2026-12-22",
+  "compatibility_date": "2025-01-01",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS"
   },
   "kv_namespaces": [
     {
       "binding": "ATTENDANCE_KV",
-      "id": "PASTE_YOUR_KV_ID_HERE"
+      "id": "eddc2acafa114be6b4614594c9e18a02"
     }
   ]
 }
