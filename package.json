@@ -1,0 +1,8 @@
+{
+  "name": "area-atea-attendance",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  }
+}
