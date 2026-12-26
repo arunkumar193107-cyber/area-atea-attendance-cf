@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Area @tea Attendance</title>
+  <style>
+    :root {
+      --bg: #5c0000;
+      --panel: #ffffff;
+      --accent: #b80000;
+      --accent-dark: #8c0000;
+      --btn-blue: #d9eaf7;
+      --btn-border: #1e293b;
+      --text: #111827;
+      --green: #15803d;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      background: #2a0000;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 16px auto;
+      min-width: 0;
+      background: var(--bg);
+      padding: 14px 16px 18px;
+      border-radius: 12px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 0 12px;
+      border-bottom: 2px solid #f4d6d6;
+      margin-bottom: 16px;
+      color: #ffffff;
+      min-height: 68px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.2vw, 1.7rem);
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+    .sync-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      display: inline-block;
+      margin-top: 2px;
+    }
+    .sync-badge.ok { background: #15803d; }
+    .sync-badge.err { background: #991b1b; }
+    .top-actions {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      line-height: 1.15;
+      border-radius: 6px;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      min-width: 0;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: minmax(170px, 220px) minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .label-box {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-radius: 6px;
+      line-height: 1.25;
+    }
+    select, input[type="text"], input[type="password"], input[type="time"], input[type="date"], input[type="month"], input[type="number"], textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 2px solid #64748b;
+      border-radius: 6px;
+      font-size: 0.96rem;
+      background: #fff;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    button {
+      cursor: pointer;
+      padding: 12px 16px;
+      border: 1.5px solid var(--btn-border);
+      border-radius: 8px;
+      background: var(--btn-blue);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      transition: transform 0.05s ease, filter 0.15s ease;
+    }
+    button:hover { filter: brightness(0.95); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: #ffffff; }
+    .btn-danger { background: #fee2e2; color: #991b1b; border-color: #991b1b; }
+    .btn-leave { background: #fee2e2; color: #991b1b; border-color: #991b1b; }
+    .btn-green { background: var(--green); color: #fff; border-color: #14532d; }
+    .btn-warn { background: #fef3c7; color: #78350f; border-color: #92400e; }
+    .btn-sm { padding: 7px 11px; font-size: 0.85rem; }
+    .staff-pill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .staff-home-btn {
+      padding: 10px 18px;
+      font-size: 0.98rem;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--text);
+      border: 2px solid #64748b;
+      font-weight: 700;
+    }
+    .staff-home-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent-dark);
+      box-shadow: 0 2px 8px rgba(184, 0, 0, 0.3);
+    }
+    .staff-pill-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent-dark);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      padding: 6px 11px;
+      font-size: 0.85rem;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #94a3b8;
+      font-weight: 600;
+    }
+    .submit-row { margin: 16px 0 14px; }
+    .submit-row button { width: 100%; padding: 14px 16px; font-size: 1.05rem; }
+    .status-bar {
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      overflow-wrap: anywhere;
+      transition: background 0.2s ease;
+    }
+    .status-bar.submitted-green { background: var(--green); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent-dark); }
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+      margin-bottom: 14px; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
+    }
+    .filter-bar .field { min-width: 150px; flex: 1 1 180px; max-width: 260px; }
+    .filter-bar label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    .meta-badge { padding: 9px 14px; background: #e2e8f0; border-radius: 6px; font-weight: 700; font-size: 0.9rem; }
+    .badge-type {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700; white-space: nowrap;
+    }
+    .badge-deleted { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .badge-updated { background: #fef3c7; color: #78350f; border: 1px solid #fcd34d; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; vertical-align: middle; }
+    th { background: #e2e8f0; color: #0f172a; font-weight: 700; white-space: nowrap; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    td.nowrap { white-space: nowrap; }
+    .tbl-input { width: 110px !important; padding: 5px 7px !important; font-size: 0.84rem !important; border-width: 1.5px !important; }
+    .action-group { display: flex; gap: 6px; flex-wrap: nowrap; }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      background: #fff; border-radius: 12px; padding: 20px; width: 100%; max-width: 440px;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .modal h3 { margin-top: 0; }
+    .modal-field { margin-bottom: 10px; }
+    .modal-field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .time-list-select {
+      height: 220px; padding: 4px !important; font-size: 1.05rem !important;
+      font-weight: 700; text-align: center; border-radius: 8px;
+    }
+    .time-list-select option { padding: 7px 6px; border-radius: 6px; }
+    .time-list-select option:checked { background: var(--accent); color: #fff; }
+    .sheet-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px;
+    }
+    .hint { font-size: 0.84rem; color: #475569; }
+    .staff-pill-item {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #f1f5f9; border: 1px solid #94a3b8; border-radius: 999px;
+      padding: 6px 12px; font-weight: 600; font-size: 0.9rem;
+    }
+    @media (max-width: 960px) {
+      .container { padding: 12px; border-radius: 10px; }
+      .card { padding: 14px; }
+      .row { grid-template-columns: minmax(150px, 190px) minmax(0, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .container { margin: 0; padding: 10px; border-radius: 0; }
+      header { justify-content: flex-start; gap: 10px; }
+      .brand-logo { width: 40px; height: 40px; }
+      .top-actions { width: 100%; justify-content: flex-start; }
+      .top-actions .nav-btn { flex: 1 1 auto; }
+      .card { padding: 12px; border-radius: 10px; }
+      .row { grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px; }
+      .label-box { padding: 9px 12px; font-size: 0.92rem; }
+      .btn-grid { grid-template-columns: 1fr; gap: 8px; margin: 12px 0; }
+      button { padding: 11px 12px; font-size: 0.95rem; }
+      .modal-grid-2 { grid-template-columns: 1fr; }
+      .time-list-select { height: 170px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="" alt="Area @tea logo" class="brand-logo" onerror="this.style.display='none'" />
+        <div>
+          <h1>Area @tea Attendance</h1>
+          <span id="syncBadge" class="sync-badge">Connecting...</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="openStaffShiftBtn" type="button" class="nav-btn btn-primary">Staff &amp; Shift</button>
+        <button id="openReportSheetBtn" type="button" class="nav-btn">Report</button>
+        <button id="backHomeBtn" type="button" class="nav-btn hidden">Home</button>
+      </div>
+    </header>
+
+    <!-- HOME PAGE -->
+    <section id="frontView" class="card">
+      <div class="row">
+        <div class="label-box">Staff Name:</div>
+        <div>
+          <input id="staffSelect" type="hidden" value="" />
+          <div id="staffButtonsContainer" class="staff-pill-bar" style="margin-bottom:0;"></div>
+        </div>
+      </div>
+
+      <div class="btn-grid">
+        <button id="loginBtn" type="button">Log In</button>
+        <button id="logoutBtn" type="button">Log Out</button>
+        <button id="leaveBtn" type="button" class="btn-leave">Leave</button>
+        <button id="clearBtn" type="button">Clear Draft</button>
+      </div>
+
+      <div class="row">
+        <div class="label-box" style="background:#f8b4b4;color:#111;border:1px solid #111;">Permission / Extra Hours</div>
+        <div>
+          <input id="adjInput" type="text" placeholder="e.g. -1, -2, -3, -4, -5 (Permission) or +1, +2, +3, +4, +5 (Extra hours)" />
+          <div class="chips">
+            <button type="button" class="chip" data-val="-1">-1</button>
+            <button type="button" class="chip" data-val="-2">-2</button>
+            <button type="button" class="chip" data-val="-3">-3</button>
+            <button type="button" class="chip" data-val="-4">-4</button>
+            <button type="button" class="chip" data-val="-5">-5</button>
+            <button type="button" class="chip" data-val="+1">+1</button>
+            <button type="button" class="chip" data-val="+2">+2</button>
+            <button type="button" class="chip" data-val="+3">+3</button>
+            <button type="button" class="chip" data-val="+4">+4</button>
+            <button type="button" class="chip" data-val="+5">+5</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="label-box" style="background:#334155;">Comments</div>
+        <input id="commentsInput" type="text" placeholder="Optional notes (e.g. late bus, client visit, half-day)..." />
+      </div>
+
+      <div class="submit-row">
+        <button id="submitBtn" type="button" class="btn-primary">Submit Day</button>
+      </div>
+
+      <div class="row" style="margin-bottom:0;">
+        <div class="label-box">Last Action / Status:</div>
+        <div id="statusMsg" class="status-bar">Ready — select a staff name to begin.</div>
+      </div>
+    </section>
+
+    <!-- REPORT SHEET VIEW -->
+    <section id="reportSheetView" class="card hidden">
+      <div class="sheet-toolbar">
+        <div>
+          <h2 id="reportHeading" style="margin:0;font-size:1.15rem;">Time_Log Action View</h2>
+          <div class="hint">Anyone can view logs. Edit &amp; Delete require Manager or Admin password; syncs every 5s.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button id="openBackupBtn" type="button" class="btn-sm btn-warn">Backup</button>
+          <button id="toggleAdminActionsBtn" type="button" class="btn-sm btn-green">Hide Edit/Del</button>
+          <button id="fillYesterdayLeaveBtn" type="button" class="btn-sm btn-warn">Fill Yesterday's Leave/No data</button>
+          <button id="refreshReportBtn" type="button" class="btn-sm">Refresh</button>
+          <button id="exportCsvBtn" type="button" class="btn-sm btn-primary">Export CSV</button>
+        </div>
+      </div>
+
+      <div id="staffQuickButtons" class="staff-pill-bar"></div>
+
+      <div class="filter-bar">
+        <div class="field">
+          <label for="reportDateFilter">Filter Date</label>
+          <input id="reportDateFilter" type="date" />
+        </div>
+        <button id="clearReportFiltersBtn" type="button" class="btn-sm">Clear Filters</button>
+        <span id="reportCountBadge" class="meta-badge">0 records</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="reportTableHeadRow">
+              <th>Date</th><th>Staff</th><th>Log In</th><th>Log Out</th><th>Hours</th>
+              <th>Attendance</th><th>Adj. (Col H)</th><th>Status (Col I)</th><th>Comments (Col J)</th>
+              <th class="admin-col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BACKUP VIEW -->
+    <section id="backupView" class="card hidden">
+      <div class="sheet-toolbar">
+        <div>
+          <h2 style="margin:0;font-size:1.15rem;">Backup — Deleted &amp; Updated Records</h2>
+          <div class="hint">Every Manager/Admin edit or delete is automatically stored here. Only Admin can permanently delete.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button id="backToReportBtn" type="button" class="btn-sm">Back to Report</button>
+          <button id="unlockAdminPermBtn" type="button" class="btn-sm btn-danger">Admin Permanent Delete Mode</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="field">
+          <label for="backupTypeFilter">Action Filter</label>
+          <select id="backupTypeFilter">
+            <option value="">All (Deleted &amp; Updated)</option>
+            <option value="Deleted">Deleted Only</option>
+            <option value="Updated">Updated Only</option>
+          </select>
+        </div>
+        <span id="backupRoleBadge" class="meta-badge">Mode: Read-only</span>
+        <span id="backupCountBadge" class="meta-badge">0 backup rows</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>When</th><th>Action</th><th>By Role</th><th>Date</th><th>Staff</th>
+              <th>Log In</th><th>Log Out</th><th>Hours</th><th>Attendance</th>
+              <th>Adj.</th><th>Status</th><th>Comments</th><th>Permanent Action</th>
+            </tr>
+          </thead>
+          <tbody id="backupTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- STAFF & SHIFT SHEET VIEW -->
+    <section id="staffShiftView" class="card hidden">
+      <div class="sheet-toolbar">
+        <h2 style="margin:0;font-size:1.15rem;">Staff &amp; Shift</h2>
+        <button id="lockStaffShiftBtn" type="button" class="btn-sm btn-warn">Lock &amp; Exit</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab btn-sm active" data-ss-tab="manageTab">Manage Staff &amp; Shift</button>
+        <button type="button" class="tab btn-sm" data-ss-tab="monthTab">Month-wise Report</button>
+        <button type="button" class="tab btn-sm" data-ss-tab="salaryTab">Salary Calculation</button>
+      </div>
+
+      <div id="manageTab">
+        <div class="modal-grid-2" style="max-width:560px;margin-bottom:14px;">
+          <div class="modal-field">
+            <label for="defaultShiftStart">Default Shift Start (HH:MM)</label>
+            <input id="defaultShiftStart" type="time" />
+          </div>
+          <div class="modal-field">
+            <label for="defaultShiftHours">Standard Shift Hours</label>
+            <input id="defaultShiftHours" type="text" placeholder="8" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;max-width:420px;margin-bottom:14px;flex-wrap:wrap;">
+          <input id="newStaffInput" type="text" placeholder="Add staff name..." style="flex:1 1 200px;" />
+          <button id="addStaffBtn" type="button" class="btn-primary btn-sm">Add</button>
+        </div>
+        <ul id="staffList" style="list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px;"></ul>
+      </div>
+
+      <div id="monthTab" class="hidden">
+        <div class="filter-bar">
+          <div class="field">
+            <label for="reportMonthInput">Select Month</label>
+            <input id="reportMonthInput" type="month" />
+          </div>
+          <div id="reportMonthDaysBadge" class="meta-badge">Total days: 31</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Staff</th><th>Days Worked (Submitted)</th><th>Half Days</th><th>Full Day Leave</th>
+                <th>Leave/No data</th><th>Extra Hours (+)</th><th>Permission (-)</th><th>Total Logged Hours</th>
+              </tr>
+            </thead>
+            <tbody id="monthReportBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="salaryTab" class="hidden">
+        <div class="filter-bar">
+          <div class="field">
+            <label for="salaryMonthInput">Select Month</label>
+            <input id="salaryMonthInput" type="month" />
+          </div>
+          <div id="salaryDaysBadge" class="meta-badge">Total days in month: 31</div>
+          <button id="calcAllSalaryBtn" type="button" class="btn-sm btn-green">Calculate All</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Staff</th><th>No. of Days Worked</th><th>Extra Hours</th><th>Permission</th>
+                <th>Monthly Salary (₹)</th><th>Advance (Optional)</th><th>Action</th><th>Net Salary (Result)</th>
+                <th>Comments (Days / Leave / Permission)</th>
+              </tr>
+            </thead>
+            <tbody id="salaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Select Log In Time Modal -->
+  <div id="loginTimeModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="loginTimeTitle">Select Log In Time</h3>
+      <div class="modal-grid-2">
+        <div class="modal-field">
+          <label for="loginHourSelect">Hour</label>
+          <select id="loginHourSelect" class="time-list-select" size="7"></select>
+        </div>
+        <div class="modal-field">
+          <label for="loginMinSelect">Minutes (5-min step)</label>
+          <select id="loginMinSelect" class="time-list-select" size="7"></select>
+        </div>
+      </div>
+      <div class="hint" id="loginSelectedPreview" style="margin-top:4px;font-weight:700;">Selected: 00:00</div>
+      <div id="loginTimeErr" style="color:#b80000;font-size:0.85rem;"></div>
+      <div class="modal-actions">
+        <button id="cancelLoginTimeBtn" type="button" class="btn-sm">Cancel</button>
+        <button id="confirmLoginTimeBtn" type="button" class="btn-sm btn-primary">Confirm Log In</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apply Leave Modal -->
+  <div id="leaveModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Apply Leave</h3>
+      <div class="modal-field">
+        <label for="leaveStaffSelect">Select Staff</label>
+        <select id="leaveStaffSelect"></select>
+      </div>
+      <div class="modal-grid-2">
+        <div class="modal-field">
+          <label for="leaveFromInput">From Date</label>
+          <input id="leaveFromInput" type="date" />
+        </div>
+        <div class="modal-field">
+          <label for="leaveToInput">To Date</label>
+          <input id="leaveToInput" type="date" />
+        </div>
+      </div>
+      <div id="leaveBlockedDatesHint" class="hint" style="margin-bottom:8px;"></div>
+      <div class="modal-field">
+        <label for="leaveTypeSelect">Leave Type</label>
+        <select id="leaveTypeSelect">
+          <option value="Full Day">Full Day</option>
+          <option value="Half Day">Half Day</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label for="leaveReasonInput">Reason / Comments</label>
+        <textarea id="leaveReasonInput" placeholder="Optional leave reason..."></textarea>
+      </div>
+      <div id="leaveErr" style="color:#b80000;font-size:0.85rem;"></div>
+      <div class="modal-actions">
+        <button id="cancelLeaveBtn" type="button" class="btn-sm">Cancel</button>
+        <button id="applyLeaveBtn" type="button" class="btn-sm btn-primary">Apply Leave</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Entry Modal -->
+  <div id="editModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="editModalTitle">Edit Attendance Entry</h3>
+      <div class="modal-grid-2">
+        <div class="modal-field"><label for="editLogInInput">Log In (HH:MM)</label><input id="editLogInInput" type="time" /></div>
+        <div class="modal-field"><label for="editLogOutInput">Log Out (HH:MM)</label><input id="editLogOutInput" type="time" /></div>
+      </div>
+      <div class="modal-grid-2">
+        <div class="modal-field">
+          <label for="editAttendanceSelect">Attendance</label>
+          <select id="editAttendanceSelect">
+            <option value="Yes">Yes</option><option value="Full Day">Full Day</option>
+            <option value="Half Day">Half Day</option><option value="Leave">Leave</option><option value="Leave/No data">Leave/No data</option>
+          </select>
+        </div>
+        <div class="modal-field">
+          <label for="editStatusSelect">Status</label>
+          <select id="editStatusSelect">
+            <option value="Draft">Draft</option><option value="Submitted">Submitted</option>
+            <option value="Full Day">Full Day</option><option value="Leave">Leave</option><option value="Leave/No data">Leave/No data</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-field"><label for="editAdjInput">Permission / Extra Hours</label><input id="editAdjInput" type="text" /></div>
+      <div class="modal-field"><label for="editCommentsInput">Comments</label><textarea id="editCommentsInput"></textarea></div>
+      <div class="modal-actions">
+        <button id="cancelEditBtn" type="button" class="btn-sm">Cancel</button>
+        <button id="saveEditBtn" type="button" class="btn-sm btn-primary">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Modal -->
+  <div id="authModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="authModalTitle">Manager or Admin Password Required</h3>
+      <div class="modal-field">
+        <label for="authPassInput">Password</label>
+        <input id="authPassInput" type="password" placeholder="Enter Manager or Admin password" />
+      </div>
+      <div id="authErr" style="color:#b80000;font-size:0.85rem;"></div>
+      <div class="modal-actions">
+        <button id="cancelAuthBtn" type="button" class="btn-sm">Cancel</button>
+        <button id="confirmAuthBtn" type="button" class="btn-sm btn-primary">Verify</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Permanent Delete Reconfirmation Modal -->
+  <div id="permDeleteModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Permanent Delete Reconfirmation</h3>
+      <p id="permDeleteSummary" class="hint" style="color:#991b1b;font-weight:600;"></p>
+      <div class="modal-field">
+        <label for="permDeleteConfirmInput">Type DELETE to permanently remove this backup row</label>
+        <input id="permDeleteConfirmInput" type="text" placeholder="DELETE" />
+      </div>
+      <div id="permDeleteErr" style="color:#b80000;font-size:0.85rem;"></div>
+      <div class="modal-actions">
+        <button id="cancelPermDeleteBtn" type="button" class="btn-sm">Cancel</button>
+        <button id="confirmPermDeleteBtn" type="button" class="btn-sm btn-danger">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "/api/data";
+    const SYNC_INTERVAL_MS = 5000;
+    const ROLE_PASSWORDS = {
+      Manager: "Area@032025",
+      Admin: "AMR"
+    };
+    const STORAGE_LOGS = "area_atea_logs_v2";
+    const STORAGE_BACKUP = "area_atea_backup_v1";
+    const STORAGE_STAFF = "area_atea_staff_v1";
+    const STORAGE_STATUS = "area_atea_staff_status_v1";
+    const STORAGE_SHIFT = "area_atea_shift_v1";
+    const STORAGE_SALARY = "area_atea_salary_v1";
+    const STORAGE_AUTO_CHECK = "area_atea_last_eod_check_v1";
+
+    let staffList = JSON.parse(localStorage.getItem(STORAGE_STAFF) || '["Aswitha","Mohana","Santhosh"]');
+    let logs = JSON.parse(localStorage.getItem(STORAGE_LOGS) || "[]");
+    let backupLogs = JSON.parse(localStorage.getItem(STORAGE_BACKUP) || "[]");
+    let deletedLogIds = new Set();
+    let deletedBackupIds = new Set();
+    let staffStatusMap = JSON.parse(localStorage.getItem(STORAGE_STATUS) || "{}");
+    let shiftCfg = JSON.parse(localStorage.getItem(STORAGE_SHIFT) || '{"start":"09:00","hours":"8"}');
+    let salaryCfg = JSON.parse(localStorage.getItem(STORAGE_SALARY) || "{}");
+    let pendingAuth = null;
+    let requireAdminOnly = false;
+    let unlockedRole = ""; // "" | "Manager" | "Admin"
+    let editingId = null;
+    let pendingPermDeleteId = null;
+    let selectedReportStaff = "";
+    let showAdminActions = true;
+    let staffShiftUnlocked = false;
+    let isSaving = false;
+    let saveQueued = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getRoleForPassword(pass, adminOnly = false) {
+      if (adminOnly) return pass === ROLE_PASSWORDS.Admin ? "Admin" : "";
+      if (pass === ROLE_PASSWORDS.Manager) return "Manager";
+      if (pass === ROLE_PASSWORDS.Admin) return "Admin";
+      return "";
+    }
+
+    function runAsPrivilegedUser(title, action, { adminOnly = false } = {}) {
+      if (adminOnly && unlockedRole === "Admin") {
+        action();
+        return;
+      }
+      if (!adminOnly && unlockedRole) {
+        action();
+        return;
+      }
+      openAuthModal(title, () => {
+        renderReportSheet();
+        renderBackupSheet();
+        action();
+      }, { adminOnly });
+    }
+
+    function recordBackup(actionType, record, actorRole) {
+      const role = actorRole || unlockedRole || "Manager";
+      backupLogs.unshift({
+        backupId: `bk_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        action: actionType, // "Updated" | "Deleted"
+        byRole: role,
+        timestamp: new Date().toISOString(),
+        record: { ...record }
+      });
+    }
+
+    function setSyncBadge(text, state = "") {
+      const el = $("syncBadge");
+      if (!el) return;
+      el.textContent = text;
+      el.className = `sync-badge ${state}`;
+    }
+
+    function saveLocalBackup() {
+      localStorage.setItem(STORAGE_STAFF, JSON.stringify(staffList));
+      localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs));
+      localStorage.setItem(STORAGE_BACKUP, JSON.stringify(backupLogs));
+      localStorage.setItem(STORAGE_STATUS, JSON.stringify(staffStatusMap));
+      localStorage.setItem(STORAGE_SHIFT, JSON.stringify(shiftCfg));
+      localStorage.setItem(STORAGE_SALARY, JSON.stringify(salaryCfg));
+    }
+
+    function clearHomeInputs() {
+      $("adjInput").value = "";
+      $("commentsInput").value = "";
+    }
+
+    function selectStaff(name) {
+      const prev = $("staffSelect").value;
+      $("staffSelect").value = name;
+      if (prev !== name) clearHomeInputs();
+      document.querySelectorAll("#staffButtonsContainer .staff-home-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.staff === name);
+      });
+      updateHomeLockState(true);
+    }
+
+    function refreshOpenViews() {
+      renderStaffDropdowns();
+      $("defaultShiftStart").value = shiftCfg.start || "09:00";
+      $("defaultShiftHours").value = shiftCfg.hours || "8";
+      updateHomeLockState(false);
+      if (!$("reportSheetView").classList.contains("hidden")) renderReportSheet();
+      if (!$("backupView").classList.contains("hidden")) renderBackupSheet();
+      if (!$("staffShiftView").classList.contains("hidden")) {
+        if (!$("manageTab").classList.contains("hidden")) renderStaffManageList();
+        if (!$("monthTab").classList.contains("hidden")) renderMonthReport();
+        if (!$("salaryTab").classList.contains("hidden")) renderSalaryTable();
+      }
+    }
+
+    function mergeById(remoteList, localList, deletedSet, idKey) {
+      const map = new Map();
+      (Array.isArray(remoteList) ? remoteList : []).forEach((item) => {
+        if (item && item[idKey] && !deletedSet.has(item[idKey])) {
+          map.set(item[idKey], item);
+        }
+      });
+      (Array.isArray(localList) ? localList : []).forEach((item) => {
+        if (item && item[idKey] && !deletedSet.has(item[idKey])) {
+          map.set(item[idKey], item);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    async function loadData(silent = false) {
+      if (isSaving) return;
+      try {
+        const res = await fetch(API_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const db = await res.json();
+        staffList = Array.isArray(db.staffList) ? db.staffList : staffList;
+        logs = Array.isArray(db.logs) ? db.logs.filter((r) => !deletedLogIds.has(r.id)) : logs;
+        backupLogs = Array.isArray(db.backupLogs) ? db.backupLogs.filter((b) => !deletedBackupIds.has(b.backupId)) : backupLogs;
+        staffStatusMap = db.staffStatusMap || {};
+        shiftCfg = db.shiftCfg || shiftCfg;
+        salaryCfg = db.salaryCfg || {};
+        saveLocalBackup();
+        refreshOpenViews();
+        setSyncBadge(`Live ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`, "ok");
+      } catch (err) {
+        if (!silent) console.error("Sync load error:", err);
+        setSyncBadge("Offline (local backup)", "err");
+      }
+    }
+
+    async function saveData() {
+      saveLocalBackup();
+      if (isSaving) {
+        saveQueued = true;
+        return;
+      }
+      isSaving = true;
+      setSyncBadge("Syncing...", "");
+      try {
+        // Pull latest remote state once before POST to reduce overwriting concurrent edits on other devices
+        const latestRes = await fetch(API_URL, { cache: "no-store" });
+        let payload = { staffList, logs, backupLogs, staffStatusMap, shiftCfg, salaryCfg };
+        if (latestRes.ok) {
+          const remote = await latestRes.json();
+          const mergedStaff = Array.from(new Set([...(Array.isArray(remote.staffList) ? remote.staffList : []), ...staffList]));
+          const mergedLogs = mergeById(remote.logs, logs, deletedLogIds, "id");
+          const mergedBackups = mergeById(remote.backupLogs, backupLogs, deletedBackupIds, "backupId")
+            .sort((a, b) => (b.timestamp || "").localeCompare(a.timestamp || ""));
+          staffList = mergedStaff;
+          logs = mergedLogs;
+          backupLogs = mergedBackups;
+          payload = {
+            staffList,
+            logs,
+            backupLogs,
+            staffStatusMap: { ...(remote.staffStatusMap || {}), ...staffStatusMap },
+            shiftCfg: shiftCfg || remote.shiftCfg,
+            salaryCfg: { ...(remote.salaryCfg || {}), ...salaryCfg }
+          };
+          saveLocalBackup();
+        }
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        deletedLogIds.clear();
+        deletedBackupIds.clear();
+        setSyncBadge(`Live ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`, "ok");
+      } catch (err) {
+        console.error("Sync save error:", err);
+        setSyncBadge("Save offline (retry later)", "err");
+      } finally {
+        isSaving = false;
+        if (saveQueued) {
+          saveQueued = false;
+          saveData();
+        }
+      }
+    }
+
+    function toIsoDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function todayIso() { return toIsoDate(new Date()); }
+    function yesterdayIso() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return toIsoDate(d);
+    }
+    function currentMonthStr() { return todayIso().slice(0, 7); }
+    function getDaysInMonth(mStr) {
+      const [y, m] = (mStr || currentMonthStr()).split("-").map(Number);
+      return new Date(y, m, 0).getDate();
+    }
+    function formatTime(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+    function formatTimestamp(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      return Number.isNaN(d.getTime()) ? isoStr : `${toIsoDate(d)} ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    }
+    function isoToTimeInput(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      return Number.isNaN(d.getTime()) ? "" : `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+    function timeInputToIso(dateIso, timeVal) {
+      if (!timeVal) return "";
+      const [h, m] = timeVal.split(":").map(Number);
+      const [y, mo, d] = dateIso.split("-").map(Number);
+      return new Date(y, mo - 1, d, h || 0, m || 0, 0).toISOString();
+    }
+    function calcHours(logInIso, logOutIso) {
+      if (!logInIso || !logOutIso) return "";
+      const diff = (new Date(logOutIso) - new Date(logInIso)) / 3600000;
+      if (!Number.isFinite(diff) || diff <= 0) return "";
+      return diff.toFixed(2);
+    }
+    function isFullDayLeave(entry) { return Boolean(entry && (entry.attendance === "Full Day" || entry.attendance === "Leave")); }
+    function isHalfDayLeave(entry) { return Boolean(entry && entry.attendance === "Half Day"); }
+    function parseHoursAdjustment(raw) {
+      if (!raw) return { ok: true, label: "0" };
+      const cleaned = String(raw).toLowerCase().replace(/[\u2212\u2013\u2014\uFE63\uFF0D]/g, "-").replace(/\uFF0B/g, "+").replace(/\s+/g, "");
+      if (["0", "+0", "-0"].includes(cleaned)) return { ok: true, label: "0" };
+      const trailing = cleaned.match(/^(\d+(?:\.\d+)?)([+-])$/);
+      if (trailing) {
+        const hrs = Number(trailing[1]);
+        if (hrs === 0) return { ok: true, label: "0" };
+        return trailing[2] === "+" ? { ok: true, label: `+${hrs} hr (Extra)` } : { ok: true, label: `-${hrs} hr (Permission)` };
+      }
+      const num = Number(cleaned);
+      if (Number.isNaN(num)) return { ok: false, label: "0" };
+      if (num > 0) return { ok: true, label: `+${num} hr (Extra)` };
+      if (num < 0) return { ok: true, label: `${num} hr (Permission)` };
+      return { ok: true, label: "0" };
+    }
+    function parseAdjNumber(label) {
+      if (!label || label === "0") return 0;
+      const m = String(label).match(/([+-]?\d+(?:\.\d+)?)/);
+      if (!m) return 0;
+      const v = Number(m[1]);
+      if (String(label).toLowerCase().includes("permission")) return -Math.abs(v);
+      if (String(label).toLowerCase().includes("extra")) return Math.abs(v);
+      return v;
+    }
+
+    function setStatus(msg, isSubmittedGreen = false) {
+      const bar = $("statusMsg");
+      bar.textContent = msg;
+      bar.classList.toggle("submitted-green", Boolean(isSubmittedGreen));
+    }
+
+    function getTodayEntry(staff) {
+      const today = todayIso();
+      return logs.find((r) => r.date === today && r.staff.toLowerCase() === String(staff).toLowerCase()) || null;
+    }
+
+    function isSubmittedEntry(entry) {
+      if (!entry) return false;
+      return entry.status === "Submitted" || entry.status === "Full Day" || entry.status === "Leave";
+    }
+
+    function getSubmittedDatesForStaff(staff) {
+      const lower = String(staff || "").toLowerCase();
+      return logs.filter((r) => r.staff.toLowerCase() === lower && isSubmittedEntry(r)).map((r) => r.date).filter(Boolean).sort();
+    }
+
+    function updateHomeLockState(resetStatus = false) {
+      const staff = $("staffSelect").value;
+      if (!staff) {
+        ["loginBtn", "logoutBtn", "leaveBtn", "clearBtn", "submitBtn"].forEach((id) => { $(id).disabled = true; });
+        setStatus("Ready — select a staff name to begin.", false);
+        return;
+      }
+      const entry = getTodayEntry(staff);
+      const locked = isSubmittedEntry(entry);
+      const hasLogin = Boolean(entry && entry.logIn);
+      $("loginBtn").disabled = locked;
+      $("clearBtn").disabled = locked;
+      $("submitBtn").disabled = locked;
+      $("logoutBtn").disabled = locked || !hasLogin;
+      $("leaveBtn").disabled = false;
+
+      if (locked) {
+        setStatus(`${staff}: Submitted for today (${entry.status}). Attendance logging is locked; Leave is still available for other dates.`, true);
+      } else if (resetStatus) {
+        if (entry && entry.logIn && entry.logOut) {
+          setStatus(`${staff}: Draft — In ${formatTime(entry.logIn)}, Out ${formatTime(entry.logOut)} (${entry.hours || calcHours(entry.logIn, entry.logOut)} hrs).`, false);
+        } else if (entry && entry.logIn) {
+          setStatus(`${staff}: Logged in at ${formatTime(entry.logIn)} (Draft).`, false);
+        } else {
+          setStatus(`${staff}: Ready — no entry logged for today yet.`, false);
+        }
+      }
+    }
+
+    function showView(viewId) {
+      ["frontView", "reportSheetView", "backupView", "staffShiftView"].forEach((id) => {
+        $(id).classList.toggle("hidden", id !== viewId);
+      });
+      $("backHomeBtn").classList.toggle("hidden", viewId === "frontView");
+      if (viewId === "frontView") updateHomeLockState(false);
+      if (viewId === "reportSheetView") renderReportSheet();
+      if (viewId === "backupView") renderBackupSheet();
+      if (viewId === "staffShiftView") {
+        renderStaffManageList();
+        renderMonthReport();
+        renderSalaryTable();
+      }
+      loadData(true);
+    }
+
+    function fillMissingLeaveForDate(targetDate, { silent = false } = {}) {
+      const today = todayIso();
+      if (!targetDate || targetDate >= today) {
+        if (!silent) setStatus("Auto Leave/No data only runs for past dates.", false);
+        return 0;
+      }
+      let added = 0;
+      staffList.forEach((staff) => {
+        const exists = logs.some((r) => r.date === targetDate && r.staff.toLowerCase() === String(staff).toLowerCase());
+        if (!exists) {
+          logs.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            date: targetDate, staff, logIn: "", logOut: "", hours: "",
+            attendance: "Leave/No data", adj: "0", status: "Leave/No data", comments: "Auto-marked (no entry)"
+          });
+          added++;
+        }
+      });
+      if (added > 0) { saveData(); refreshOpenViews(); }
+      if (!silent) setStatus(added > 0 ? `Added ${added} "Leave/No data" record(s) for ${targetDate}.` : `All staff already have records for ${targetDate}.`, false);
+      return added;
+    }
+
+    function runAutoEodCheck() {
+      const yest = yesterdayIso();
+      const lastCheck = localStorage.getItem(STORAGE_AUTO_CHECK);
+      if (lastCheck === yest) return;
+      fillMissingLeaveForDate(yest, { silent: true });
+      localStorage.setItem(STORAGE_AUTO_CHECK, yest);
+    }
+
+    function renderStaffDropdowns() {
+      const sel = $("staffSelect");
+      const leaveSel = $("leaveStaffSelect");
+      const prevMain = sel.value;
+      const prevLeave = leaveSel.value;
+
+      if (prevMain && !staffList.includes(prevMain)) { sel.value = ""; clearHomeInputs(); }
+
+      const btnWrap = $("staffButtonsContainer");
+      btnWrap.innerHTML = staffList
+        .map((s) => `<button type="button" class="staff-home-btn ${sel.value === s ? "active" : ""}" data-staff="${escapeHtml(s)}">${escapeHtml(s)}</button>`)
+        .join("");
+      btnWrap.querySelectorAll(".staff-home-btn").forEach((btn) => {
+        btn.addEventListener("click", () => selectStaff(btn.dataset.staff));
+      });
+
+      leaveSel.innerHTML = staffList.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      if (staffList.includes(prevLeave)) leaveSel.value = prevLeave;
+      else if (sel.value) leaveSel.value = sel.value;
+
+      const quickBar = $("staffQuickButtons");
+      quickBar.innerHTML =
+        `<button type="button" class="btn-sm staff-pill-btn ${selectedReportStaff === "" ? "active" : ""}" data-staff="">All Staff</button>` +
+        staffList.map((s) => `<button type="button" class="btn-sm staff-pill-btn ${selectedReportStaff === s ? "active" : ""}" data-staff="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join("");
+      quickBar.querySelectorAll(".staff-pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => { selectedReportStaff = btn.dataset.staff || ""; renderReportSheet(); });
+      });
+    }
+
+    function renderStaffManageList() {
+      const ul = $("staffList");
+      ul.innerHTML = staffList.map((s) => `
+        <li class="staff-pill-item">
+          <span>${escapeHtml(s)}</span>
+          <button type="button" class="btn-sm btn-danger" style="padding:2px 7px;font-size:0.75rem;" data-del-staff="${escapeHtml(s)}">✕</button>
+        </li>
+      `).join("");
+      ul.querySelectorAll("[data-del-staff]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const name = btn.dataset.delStaff;
+          if (!confirm(`Remove "${name}" from staff list?`)) return;
+          staffList = staffList.filter((x) => x !== name);
+          if (selectedReportStaff === name) selectedReportStaff = "";
+          if ($("staffSelect").value === name) { $("staffSelect").value = ""; clearHomeInputs(); }
+          saveData();
+          refreshOpenViews();
+        });
+      });
+    }
+
+    function renderReportSheet() {
+      const dateFilter = $("reportDateFilter").value;
+      const filtered = logs
+        .filter((r) => {
+          if (selectedReportStaff && r.staff.toLowerCase() !== selectedReportStaff.toLowerCase()) return false;
+          if (dateFilter && r.date !== dateFilter) return false;
+          return true;
+        })
+        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (a.staff || "").localeCompare(b.staff || ""));
+
+      $("reportCountBadge").textContent = `${filtered.length} record${filtered.length === 1 ? "" : "s"}`;
+      $("toggleAdminActionsBtn").textContent = showAdminActions ? "Hide Edit/Del" : "Show Edit/Del";
+      document.querySelectorAll(".admin-col").forEach((el) => el.classList.toggle("hidden", !showAdminActions));
+
+      const tbody = $("reportTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#64748b;padding:18px;">No records found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r) => `
+        <tr>
+          <td class="nowrap">${escapeHtml(r.date)}</td>
+          <td class="nowrap"><strong>${escapeHtml(r.staff)}</strong></td>
+          <td class="nowrap">${escapeHtml(formatTime(r.logIn))}</td>
+          <td class="nowrap">${escapeHtml(formatTime(r.logOut))}</td>
+          <td class="nowrap">${escapeHtml(r.hours || calcHours(r.logIn, r.logOut))}</td>
+          <td class="nowrap">${escapeHtml(r.attendance || "")}</td>
+          <td class="nowrap">${escapeHtml(r.adj || "0")}</td>
+          <td class="nowrap">${escapeHtml(r.status || "")}</td>
+          <td>${escapeHtml(r.comments || "")}</td>
+          <td class="admin-col ${showAdminActions ? "" : "hidden"}">
+            <div class="action-group">
+              <button type="button" class="btn-sm" data-edit-id="${escapeHtml(r.id)}">Edit</button>
+              <button type="button" class="btn-sm btn-danger" data-del-id="${escapeHtml(r.id)}">Del</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("[data-edit-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.editId;
+          runAsPrivilegedUser("Manager or Admin Password — Edit Entry", () => openEditModal(id));
+        });
+      });
+      tbody.querySelectorAll("[data-del-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.delId;
+          runAsPrivilegedUser("Manager or Admin Password — Delete Entry", () => {
+            if (!confirm("Delete this attendance entry? It will be saved in Backup.")) return;
+            const target = logs.find((x) => x.id === id);
+            if (target) recordBackup("Deleted", target, unlockedRole);
+            deletedLogIds.add(id);
+            logs = logs.filter((x) => x.id !== id);
+            saveData();
+            refreshOpenViews();
+          });
+        });
+      });
+
+      renderStaffDropdowns();
+    }
+
+    function renderBackupSheet() {
+      const typeFilter = $("backupTypeFilter").value;
+      const filtered = backupLogs.filter((b) => !typeFilter || b.action === typeFilter);
+      const isAdmin = unlockedRole === "Admin";
+
+      $("backupRoleBadge").textContent = isAdmin ? "Mode: Admin (Permanent Delete Ready)" : "Mode: Read-only (Admin required for permanent delete)";
+      $("backupCountBadge").textContent = `${filtered.length} backup row${filtered.length === 1 ? "" : "s"}`;
+
+      const tbody = $("backupTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;color:#64748b;padding:18px;">No backup rows found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((b) => {
+        const r = b.record || {};
+        const badgeClass = b.action === "Deleted" ? "badge-deleted" : "badge-updated";
+        return `
+          <tr>
+            <td class="nowrap">${escapeHtml(formatTimestamp(b.timestamp))}</td>
+            <td class="nowrap"><span class="badge-type ${badgeClass}">${escapeHtml(b.action)}</span></td>
+            <td class="nowrap"><strong>${escapeHtml(b.byRole || "Manager")}</strong></td>
+            <td class="nowrap">${escapeHtml(r.date || "")}</td>
+            <td class="nowrap"><strong>${escapeHtml(r.staff || "")}</strong></td>
+            <td class="nowrap">${escapeHtml(formatTime(r.logIn))}</td>
+            <td class="nowrap">${escapeHtml(formatTime(r.logOut))}</td>
+            <td class="nowrap">${escapeHtml(r.hours || calcHours(r.logIn, r.logOut))}</td>
+            <td class="nowrap">${escapeHtml(r.attendance || "")}</td>
+            <td class="nowrap">${escapeHtml(r.adj || "0")}</td>
+            <td class="nowrap">${escapeHtml(r.status || "")}</td>
+            <td>${escapeHtml(r.comments || "")}</td>
+            <td class="nowrap">
+              <button type="button" class="btn-sm btn-danger" data-perm-del="${escapeHtml(b.backupId)}">Delete Permanently</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("[data-perm-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const bkId = btn.dataset.permDel;
+          runAsPrivilegedUser("Admin Password Required — Permanent Delete", () => openPermDeleteModal(bkId), { adminOnly: true });
+        });
+      });
+    }
+
+    function openPermDeleteModal(backupId) {
+      const item = backupLogs.find((b) => b.backupId === backupId);
+      if (!item) return;
+      pendingPermDeleteId = backupId;
+      const r = item.record || {};
+      $("permDeleteSummary").textContent =
+        `WARNING: Permanently remove ${item.action} backup for ${r.staff || "Unknown"} on ${r.date || ""} (recorded by ${item.byRole}). Cannot be undone.`;
+      $("permDeleteConfirmInput").value = "";
+      $("permDeleteErr").textContent = "";
+      $("permDeleteModal").classList.remove("hidden");
+      setTimeout(() => $("permDeleteConfirmInput").focus(), 50);
+    }
+
+    function getMonthlyStats(staff, monthStr) {
+      const mLogs = logs.filter((r) => r.staff.toLowerCase() === staff.toLowerCase() && (r.date || "").startsWith(monthStr));
+      let daysWorked = 0, halfDays = 0, fullLeave = 0, noData = 0, extraHrs = 0, permHrs = 0, totalHrs = 0;
+      mLogs.forEach((r) => {
+        if (r.attendance === "Leave/No data" || r.status === "Leave/No data") noData++;
+        else if (isFullDayLeave(r)) fullLeave++;
+        else if (isHalfDayLeave(r)) { halfDays++; daysWorked += 0.5; }
+        else if (r.status === "Submitted" || r.attendance === "Yes") daysWorked++;
+        const adj = parseAdjNumber(r.adj);
+        if (adj > 0) extraHrs += adj;
+        if (adj < 0) permHrs += Math.abs(adj);
+        const h = Number(r.hours || calcHours(r.logIn, r.logOut) || 0);
+        if (Number.isFinite(h)) totalHrs += h;
+      });
+      return { daysWorked, halfDays, fullLeave, noData, extraHrs, permHrs, totalHrs };
+    }
+
+    function renderMonthReport() {
+      const monthStr = $("reportMonthInput").value || currentMonthStr();
+      $("reportMonthInput").value = monthStr;
+      $("reportMonthDaysBadge").textContent = `Total days: ${getDaysInMonth(monthStr)}`;
+      $("monthReportBody").innerHTML = staffList.map((staff) => {
+        const st = getMonthlyStats(staff, monthStr);
+        return `<tr><td class="nowrap"><strong>${escapeHtml(staff)}</strong></td><td>${st.daysWorked}</td><td>${st.halfDays}</td><td>${st.fullLeave}</td><td>${st.noData}</td><td>+${st.extraHrs}</td><td>-${st.permHrs}</td><td>${st.totalHrs.toFixed(2)}</td></tr>`;
+      }).join("");
+    }
+
+    function renderSalaryTable() {
+      const monthStr = $("salaryMonthInput").value || currentMonthStr();
+      $("salaryMonthInput").value = monthStr;
+      const totalDays = getDaysInMonth(monthStr);
+      $("salaryDaysBadge").textContent = `Total days in month: ${totalDays}`;
+      const stdHours = Number(shiftCfg.hours) || 8;
+      $("salaryTableBody").innerHTML = staffList.map((staff) => {
+        const st = getMonthlyStats(staff, monthStr);
+        const key = `${monthStr}__${staff}`;
+        const saved = salaryCfg[key] || { monthly: "", advance: "", net: "" };
+        const comments = `Worked: ${st.daysWorked} | Leave: ${st.fullLeave + st.noData} | Half: ${st.halfDays} | +${st.extraHrs}h / -${st.permHrs}h`;
+        return `<tr data-sal-key="${escapeHtml(key)}"><td class="nowrap"><strong>${escapeHtml(staff)}</strong></td><td>${st.daysWorked}</td><td>+${st.extraHrs}</td><td>-${st.permHrs}</td><td><input type="number" class="tbl-input sal-monthly" value="${escapeHtml(saved.monthly)}" placeholder="₹ Monthly" /></td><td><input type="number" class="tbl-input sal-advance" value="${escapeHtml(saved.advance)}" placeholder="₹ Advance" /></td><td><button type="button" class="btn-sm btn-green sal-calc-btn">Calc</button></td><td class="nowrap sal-net"><strong>${saved.net !== "" ? `₹${saved.net}` : "-"}</strong></td><td>${escapeHtml(comments)}</td></tr>`;
+      }).join("");
+
+      function calcRow(tr) {
+        const key = tr.dataset.salKey;
+        const staff = key.split("__")[1];
+        const st = getMonthlyStats(staff, monthStr);
+        const monthly = Number(tr.querySelector(".sal-monthly").value || 0);
+        const advance = Number(tr.querySelector(".sal-advance").value || 0);
+        const perDay = totalDays > 0 ? monthly / totalDays : 0;
+        const perHour = stdHours > 0 ? perDay / stdHours : 0;
+        const netVal = Math.max(0, perDay * st.daysWorked + (st.extraHrs - st.permHrs) * perHour - advance);
+        const netStr = netVal.toFixed(2);
+        tr.querySelector(".sal-net").innerHTML = `<strong>₹${netStr}</strong>`;
+        salaryCfg[key] = { monthly: monthly || "", advance: advance || "", net: netStr };
+        saveData();
+      }
+      $("salaryTableBody").querySelectorAll(".sal-calc-btn").forEach((btn) => btn.addEventListener("click", () => calcRow(btn.closest("tr"))));
+    }
+
+    function openAuthModal(title, onSuccess, { adminOnly = false } = {}) {
+      requireAdminOnly = Boolean(adminOnly);
+      $("authModalTitle").textContent = title;
+      $("authPassInput").value = "";
+      $("authErr").textContent = "";
+      pendingAuth = onSuccess;
+      $("authModal").classList.remove("hidden");
+      setTimeout(() => $("authPassInput").focus(), 50);
+    }
+
+    function openLoginTimeModal() {
+      const staff = $("staffSelect").value;
+      if (!staff) return;
+      const hSel = $("loginHourSelect"), mSel = $("loginMinSelect");
+      hSel.innerHTML = Array.from({ length: 24 }, (_, h) => `<option value="${String(h).padStart(2, "0")}">${String(h).padStart(2, "0")}</option>`).join("");
+      mSel.innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${String(i * 5).padStart(2, "0")}">${String(i * 5).padStart(2, "0")}</option>`).join("");
+      const now = new Date();
+      hSel.value = String(now.getHours()).padStart(2, "0");
+      mSel.value = String(Math.floor(now.getMinutes() / 5) * 5).padStart(2, "0");
+      const updatePreview = () => { $("loginSelectedPreview").textContent = `Selected: ${hSel.value}:${mSel.value}`; };
+      hSel.onchange = updatePreview; mSel.onchange = updatePreview; updatePreview();
+      $("loginTimeTitle").textContent = `Select Log In Time — ${staff}`;
+      $("loginTimeErr").textContent = "";
+      $("loginTimeModal").classList.remove("hidden");
+    }
+
+    function openLeaveModal() {
+      const staff = $("staffSelect").value || staffList[0] || "";
+      $("leaveStaffSelect").value = staff;
+      const today = todayIso();
+      $("leaveFromInput").value = today; $("leaveToInput").value = today;
+      $("leaveTypeSelect").value = "Full Day"; $("leaveReasonInput").value = ""; $("leaveErr").textContent = "";
+      const updateHint = () => {
+        const dates = getSubmittedDatesForStaff($("leaveStaffSelect").value);
+        $("leaveBlockedDatesHint").textContent = dates.length ? `Already submitted dates: ${dates.slice(-5).join(", ")}` : "No submitted dates yet for this staff.";
+      };
+      $("leaveStaffSelect").onchange = updateHint; updateHint();
+      $("leaveModal").classList.remove("hidden");
+    }
+
+    function openEditModal(id) {
+      const entry = logs.find((r) => r.id === id);
+      if (!entry) return;
+      editingId = id;
+      $("editModalTitle").textContent = `Edit: ${entry.staff} (${entry.date})`;
+      $("editLogInInput").value = isoToTimeInput(entry.logIn);
+      $("editLogOutInput").value = isoToTimeInput(entry.logOut);
+      $("editAttendanceSelect").value = entry.attendance || "Yes";
+      $("editStatusSelect").value = entry.status || "Draft";
+      $("editAdjInput").value = entry.adj || "0";
+      $("editCommentsInput").value = entry.comments || "";
+      $("editModal").classList.remove("hidden");
+    }
+
+    function exportCsv() {
+      const headers = ["Date", "Staff", "Log In", "Log Out", "Hours", "Attendance", "Adj", "Status", "Comments"];
+      const rows = logs.map((r) => [r.date, r.staff, formatTime(r.logIn), formatTime(r.logOut), r.hours || calcHours(r.logIn, r.logOut), r.attendance, r.adj, r.status, r.comments]
+        .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+      const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `area_atea_attendance_${todayIso()}.csv`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Event bindings
+    document.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("click", () => { $("adjInput").value = chip.dataset.val; }));
+
+    $("loginBtn").addEventListener("click", openLoginTimeModal);
+    $("cancelLoginTimeBtn").addEventListener("click", () => $("loginTimeModal").classList.add("hidden"));
+    $("confirmLoginTimeBtn").addEventListener("click", () => {
+      const staff = $("staffSelect").value;
+      const tVal = `${$("loginHourSelect").value}:${$("loginMinSelect").value}`;
+      const today = todayIso();
+      let entry = getTodayEntry(staff);
+      if (!entry) {
+        entry = { id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, date: today, staff, logIn: "", logOut: "", hours: "", attendance: "Yes", adj: "0", status: "Draft", comments: "" };
+        logs.push(entry);
+      }
+      entry.logIn = timeInputToIso(today, tVal); entry.attendance = "Yes"; entry.status = "Draft";
+      entry.hours = calcHours(entry.logIn, entry.logOut);
+      $("loginTimeModal").classList.add("hidden");
+      setStatus(`${staff}: Logged in at ${formatTime(entry.logIn)} (Draft).`);
+      saveData(); updateHomeLockState(false);
+    });
+
+    $("logoutBtn").addEventListener("click", () => {
+      const staff = $("staffSelect").value;
+      const entry = getTodayEntry(staff);
+      if (!entry || !entry.logIn) { setStatus("Please Log In before logging out.", false); return; }
+      entry.logOut = new Date().toISOString();
+      entry.hours = calcHours(entry.logIn, entry.logOut);
+      setStatus(`${staff}: Logged out at ${formatTime(entry.logOut)} (${entry.hours} hrs). Click Submit Day to finalize.`);
+      saveData(); updateHomeLockState(false);
+    });
+
+    $("clearBtn").addEventListener("click", () => {
+      const staff = $("staffSelect").value;
+      const entry = getTodayEntry(staff);
+      if (!entry || isSubmittedEntry(entry)) return;
+      deletedLogIds.add(entry.id);
+      logs = logs.filter((r) => r.id !== entry.id);
+      clearHomeInputs(); setStatus(`${staff}: Draft cleared for today.`);
+      saveData(); updateHomeLockState(false);
+    });
+
+    $("submitBtn").addEventListener("click", () => {
+      const staff = $("staffSelect").value;
+      const entry = getTodayEntry(staff);
+      if (!entry || !entry.logIn) { setStatus("Please Log In first before submitting the day.", false); return; }
+      const adjParsed = parseHoursAdjustment($("adjInput").value.trim());
+      if (!adjParsed.ok) { setStatus("Invalid Permission / Extra Hours format. Use e.g. -1 or +2.", false); return; }
+      if (!entry.logOut) entry.logOut = new Date().toISOString();
+      entry.hours = calcHours(entry.logIn, entry.logOut);
+      entry.adj = adjParsed.label;
+      entry.comments = $("commentsInput").value.trim() || entry.comments || "";
+      entry.status = "Submitted"; entry.attendance = "Yes";
+      clearHomeInputs(); saveData(); updateHomeLockState(true);
+    });
+
+    $("leaveBtn").addEventListener("click", openLeaveModal);
+    $("cancelLeaveBtn").addEventListener("click", () => $("leaveModal").classList.add("hidden"));
+    $("applyLeaveBtn").addEventListener("click", () => {
+      const staff = $("leaveStaffSelect").value, fromStr = $("leaveFromInput").value, toStr = $("leaveToInput").value;
+      const type = $("leaveTypeSelect").value, reason = $("leaveReasonInput").value.trim();
+      if (!staff || !fromStr || !toStr || toStr < fromStr) { $("leaveErr").textContent = "Please choose a valid staff and date range."; return; }
+      const cur = new Date(`${fromStr}T00:00:00`), end = new Date(`${toStr}T00:00:00`);
+      let count = 0;
+      while (cur <= end) {
+        const dStr = toIsoDate(cur);
+        const existing = logs.find((r) => r.date === dStr && r.staff.toLowerCase() === staff.toLowerCase());
+        if (existing) {
+          existing.attendance = type; existing.status = type === "Full Day" ? "Full Day" : "Submitted"; existing.comments = reason || existing.comments || "Leave applied";
+        } else {
+          logs.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, date: dStr, staff, logIn: "", logOut: "", hours: "", attendance: type, adj: "0", status: type === "Full Day" ? "Full Day" : "Submitted", comments: reason || "Leave applied" });
+        }
+        count++; cur.setDate(cur.getDate() + 1);
+      }
+      $("leaveModal").classList.add("hidden"); saveData(); refreshOpenViews();
+      setStatus(`${staff}: Applied ${type} leave for ${count} day(s).`, true);
+    });
+
+    $("cancelEditBtn").addEventListener("click", () => $("editModal").classList.add("hidden"));
+    $("saveEditBtn").addEventListener("click", () => {
+      const entry = logs.find((r) => r.id === editingId);
+      if (!entry) return;
+      recordBackup("Updated", entry, unlockedRole);
+      entry.logIn = timeInputToIso(entry.date, $("editLogInInput").value);
+      entry.logOut = timeInputToIso(entry.date, $("editLogOutInput").value);
+      entry.hours = calcHours(entry.logIn, entry.logOut);
+      entry.attendance = $("editAttendanceSelect").value;
+      entry.status = $("editStatusSelect").value;
+      entry.adj = parseHoursAdjustment($("editAdjInput").value).label;
+      entry.comments = $("editCommentsInput").value.trim();
+      $("editModal").classList.add("hidden");
+      saveData(); refreshOpenViews();
+    });
+
+    $("cancelAuthBtn").addEventListener("click", () => { pendingAuth = null; requireAdminOnly = false; $("authModal").classList.add("hidden"); });
+    $("confirmAuthBtn").addEventListener("click", () => {
+      const role = getRoleForPassword($("authPassInput").value, requireAdminOnly);
+      if (role) {
+        unlockedRole = role;
+        const cb = pendingAuth;
+        pendingAuth = null; requireAdminOnly = false;
+        $("authModal").classList.add("hidden");
+        setStatus(`Authenticated as ${role}.`, false);
+        if (cb) cb();
+      } else {
+        $("authErr").textContent = requireAdminOnly ? "Admin password (AMR) required." : "Incorrect password. Use Manager or Admin password.";
+      }
+    });
+    $("authPassInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("confirmAuthBtn").click(); });
+
+    $("cancelPermDeleteBtn").addEventListener("click", () => { pendingPermDeleteId = null; $("permDeleteModal").classList.add("hidden"); });
+    $("confirmPermDeleteBtn").addEventListener("click", () => {
+      if (unlockedRole !== "Admin") { $("permDeleteErr").textContent = "Only Admin can permanently delete."; return; }
+      if ($("permDeleteConfirmInput").value.trim() !== "DELETE") { $("permDeleteErr").textContent = "Please type DELETE to confirm."; return; }
+      if (!confirm("Final confirmation: permanently delete this backup row?")) return;
+      deletedBackupIds.add(pendingPermDeleteId);
+      backupLogs = backupLogs.filter((b) => b.backupId !== pendingPermDeleteId);
+      pendingPermDeleteId = null;
+      $("permDeleteModal").classList.add("hidden");
+      saveData(); renderBackupSheet();
+    });
+
+    // Navigation & Toolbar
+    $("openReportSheetBtn").addEventListener("click", () => showView("reportSheetView"));
+    $("openBackupBtn").addEventListener("click", () => showView("backupView"));
+    $("backToReportBtn").addEventListener("click", () => showView("reportSheetView"));
+    $("backupTypeFilter").addEventListener("change", renderBackupSheet);
+    $("unlockAdminPermBtn").addEventListener("click", () => {
+      runAsPrivilegedUser("Admin Password Required — Permanent Delete Mode", () => renderBackupSheet(), { adminOnly: true });
+    });
+
+    $("backHomeBtn").addEventListener("click", () => showView("frontView"));
+    $("openStaffShiftBtn").addEventListener("click", () => {
+      if (staffShiftUnlocked || unlockedRole) { staffShiftUnlocked = true; showView("staffShiftView"); }
+      else openAuthModal("Manager or Admin Password — Staff & Shift", () => { staffShiftUnlocked = true; showView("staffShiftView"); });
+    });
+    $("lockStaffShiftBtn").addEventListener("click", () => { staffShiftUnlocked = false; unlockedRole = ""; showView("frontView"); });
+
+    $("toggleAdminActionsBtn").addEventListener("click", () => { showAdminActions = !showAdminActions; renderReportSheet(); });
+    $("fillYesterdayLeaveBtn").addEventListener("click", () => fillMissingLeaveForDate(yesterdayIso()));
+    $("refreshReportBtn").addEventListener("click", () => loadData(false));
+    $("exportCsvBtn").addEventListener("click", exportCsv);
+    $("reportDateFilter").addEventListener("change", renderReportSheet);
+    $("clearReportFiltersBtn").addEventListener("click", () => { selectedReportStaff = ""; $("reportDateFilter").value = ""; renderReportSheet(); });
+
+    document.querySelectorAll("[data-ss-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.ssTab;
+        document.querySelectorAll("[data-ss-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+        ["manageTab", "monthTab", "salaryTab"].forEach((id) => $(id).classList.toggle("hidden", id !== target));
+        if (target === "monthTab") renderMonthReport();
+        if (target === "salaryTab") renderSalaryTable();
+      });
+    });
+
+    $("defaultShiftStart").addEventListener("change", () => { shiftCfg.start = $("defaultShiftStart").value || "09:00"; saveData(); });
+    $("defaultShiftHours").addEventListener("change", () => { shiftCfg.hours = $("defaultShiftHours").value.trim() || "8"; saveData(); });
+    $("addStaffBtn").addEventListener("click", () => {
+      const name = $("newStaffInput").value.trim();
+      if (!name || staffList.some((s) => s.toLowerCase() === name.toLowerCase())) return;
+      staffList.push(name); $("newStaffInput").value = ""; saveData(); refreshOpenViews();
+    });
+
+    $("reportMonthInput").addEventListener("change", renderMonthReport);
+    $("salaryMonthInput").addEventListener("change", renderSalaryTable);
+    $("calcAllSalaryBtn").addEventListener("click", () => $("salaryTableBody").querySelectorAll(".sal-calc-btn").forEach((b) => b.click()));
+
+    // Immediate sync when returning to the tab or window
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") loadData(true);
+    });
+    window.addEventListener("focus", () => loadData(true));
+
+    // Init
+    $("reportMonthInput").value = currentMonthStr();
+    $("salaryMonthInput").value = currentMonthStr();
+    refreshOpenViews();
+    loadData(false).then(() => runAutoEodCheck());
+    setInterval(() => loadData(true), SYNC_INTERVAL_MS);
+  </script>
+</body>
+</html>
